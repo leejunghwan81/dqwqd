@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>버스 요금 계산기</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap');
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-image: linear-gradient(to top, #c79081 0%, #dfa579 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 500px;
+            padding: 2rem;
+            background-color: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            background-color: rgba(255, 255, 255, 0.85);
+        }
+        .input-group label {
+            font-weight: 700;
+        }
+        .result-box {
+            background-color: #e0f2fe;
+            border: 1px solid #90cdf4;
+        }
+        .message-box {
+            display: none;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            background-color: #fee2e2;
+            color: #ef4444;
+            border: 1px solid #fca5a5;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-4">
+    <div class="container mx-auto p-8 bg-white rounded-xl shadow-lg">
+        <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">버스 요금 계산기</h1>
+
+        <!-- Input for distance -->
+        <div class="input-group mb-4">
+            <label for="distance" class="block text-gray-700 mb-2">이동 거리 (km)</label>
+            <input type="number" id="distance" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="예: 5" min="0">
+        </div>
+
+        <!-- Student discount toggle -->
+        <div class="mb-4 flex items-center justify-between">
+            <label for="isStudent" class="text-gray-700 font-bold">학생입니다 (10% 할인)</label>
+            <input type="checkbox" id="isStudent" class="h-6 w-6 rounded-full text-blue-600 focus:ring-blue-500">
+        </div>
+        
+        <!-- Child discount toggle -->
+        <div class="mb-6 flex items-center justify-between">
+            <label for="isChild" class="text-gray-700 font-bold">어린이입니다 (200원 할인)</label>
+            <input type="checkbox" id="isChild" class="h-6 w-6 rounded-full text-blue-600 focus:ring-blue-500">
+        </div>
+
+        <!-- Calculate button -->
+        <button id="calculateBtn" class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 transition duration-300">
+            요금 계산하기
+        </button>
+
+        <!-- Message box for errors -->
+        <div id="messageBox" class="message-box"></div>
+
+        <!-- Result display -->
+        <div id="result" class="mt-8 p-6 text-center text-lg font-bold rounded-lg result-box">
+            총 요금: <span id="fareResult">0</span>원
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const distanceInput = document.getElementById('distance');
+            const isStudentCheckbox = document.getElementById('isStudent');
+            const isChildCheckbox = document.getElementById('isChild');
+            const calculateBtn = document.getElementById('calculateBtn');
+            const fareResultSpan = document.getElementById('fareResult');
+            const messageBox = document.getElementById('messageBox');
+
+            const BASE_FARE = 1000;
+            const PER_KM_CHARGE = 100;
+            const STUDENT_DISCOUNT_RATE = 0.10;
+            const CHILD_DISCOUNT_AMOUNT = 200;
+
+            calculateBtn.addEventListener('click', () => {
+                const distance = parseFloat(distanceInput.value);
+                const isStudent = isStudentCheckbox.checked;
+                const isChild = isChildCheckbox.checked;
+
+                if (isNaN(distance) || distance < 0) {
+                    messageBox.textContent = '유효한 이동 거리를 입력해주세요.';
+                    messageBox.style.display = 'block';
+                    fareResultSpan.textContent = '0';
+                    return;
+                } else {
+                    messageBox.style.display = 'none';
+                }
+
+                let totalFare = BASE_FARE + (distance * PER_KM_CHARGE);
+
+                // Apply discounts sequentially
+                if (isStudent) {
+                    totalFare = totalFare * (1 - STUDENT_DISCOUNT_RATE);
+                }
+                
+                if (isChild) {
+                    totalFare = totalFare - CHILD_DISCOUNT_AMOUNT;
+                }
+
+                // Round down to the nearest integer and ensure it's not negative
+                totalFare = Math.max(0, Math.floor(totalFare));
+
+                fareResultSpan.textContent = totalFare;
+            });
+        });
+    </script>
+</body>
+</html>
